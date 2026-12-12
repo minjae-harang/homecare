@@ -103,6 +103,7 @@ function draw(r) {
 function load() { return loadList(); }
 $('dates').onclick = e => { const b = e.target.closest('button'); if (!b) return; S.date = b.dataset.k; drawDates(); loadList(); };
 setInterval(() => { if (!document.hidden) loadList(true); }, 120000);   // 2분마다 조용히 새로고침
+window.addEventListener('hashchange', () => location.reload());
 if (TOK) loadList(); else err('링크가 올바르지 않습니다. 받은 링크를 그대로 열어 주세요.');
 </script>
 </body>
