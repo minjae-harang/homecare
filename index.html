@@ -148,7 +148,7 @@ let BOOT = null; try { BOOT = JSON.parse(document.getElementById('boot').textCon
 /* ---------- 서버 호출 (구글 밖에서 열면 시험용 가짜 데이터) ---------- */
 const call = (fn, ...args) => new Promise((res, rej) => {
   if (window.API) {   // 휴대폰용 정적 페이지: 쿠키 없이 데이터만 주고받음 → 구글 로그인 상태와 무관
-    fetch(window.API, { method: 'POST', credentials: 'omit', redirect: 'follow', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ fn, args }) })
+    fetch(window.API, { method: 'POST', credentials: 'omit', redirect: 'follow', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ fn, args, k: (location.hash.match(/k=([\w-]+)/) || [])[1] || '' }) })
       .then(r => r.json()).then(j => j.ok ? res(j.data) : rej(j.error)).catch(e => rej('연결 오류: ' + (e && e.message || e)));
   } else if (window.google && google.script && google.script.run) {
     google.script.run.withSuccessHandler(res).withFailureHandler(e => rej(e && e.message || e))[fn](...args);
