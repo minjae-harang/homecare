@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1"><title>가정간호 등록</title><meta name="robots" content="noindex,nofollow"><link rel="icon" href="https://harangvisit.synology.me/assets/harang-icon-192.png"><link rel="apple-touch-icon" href="https://harangvisit.synology.me/assets/harang-apple-touch-180.png">
+<base target="_top">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>가정간호 등록</title>
+<style>
+  :root { --c:#2563eb; --cl:#e8efff; --bd:#d6dbe3; --mut:#6b7280; --bg:#f4f6f9; --ok:#059669; --no:#dc2626; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:-apple-system,'Apple SD Gothic Neo','Malgun Gothic',sans-serif; background:var(--bg); color:#111;
+         word-break:keep-all; overflow-wrap:break-word; -webkit-tap-highlight-color:transparent; }
+  header { position:sticky; top:0; z-index:5; background:#fff; border-bottom:1px solid var(--bd); padding:10px 14px; display:flex; align-items:center; gap:8px; }
+  header h1 { font-size:17px; margin:0; flex:1; }
+  .ver { font-size:11px; color:var(--mut); }
+  main { padding:12px 12px 40px; max-width:560px; margin:0 auto; }
+  @media (min-width: 900px) {
+    main { max-width:1100px; display:grid; grid-template-columns: 1.15fr 1fr; gap:16px; align-items:start; padding:16px 20px 40px; }
+    .colR { position:sticky; top:64px; }
+      header { padding:12px 20px; }
+  }
+  .card { background:#fff; border:1px solid var(--bd); border-radius:14px; padding:12px; margin-bottom:12px; }
+  .lab { font-size:13px; font-weight:700; color:#374151; margin:0 0 8px; display:flex; align-items:center; gap:6px; }
+  .row { display:flex; flex-wrap:wrap; gap:6px; }
+  .seg button, .chip, .fl { border:1px solid var(--bd); background:#fff; border-radius:10px; padding:9px 12px; font-size:15px; color:#111; cursor:pointer; white-space:nowrap; }
+  .seg { display:flex; gap:6px; } .seg button { flex:1; padding:12px; font-size:16px; font-weight:700; }
+  .on { background:var(--c)!important; color:#fff!important; border-color:var(--c)!important; }
+  .fl { flex:1; min-width:48px; font-weight:700; text-align:center; padding:11px 0; }
+  input[type=text], input[type=date], textarea { width:100%; border:1px solid var(--bd); border-radius:10px; padding:10px 12px; font-size:16px; font-family:inherit; }
+  .room { display:flex; gap:6px; align-items:flex-start; padding:6px 0; border-top:1px dashed #eceff3; }
+  .room:first-child { border-top:0; }
+  .rn { width:38px; flex:none; font-size:12px; color:var(--mut); padding-top:10px; }
+  .nm { border:1px solid var(--bd); background:#fff; border-radius:10px; padding:8px 10px; font-size:15px; cursor:pointer; text-align:left; line-height:1.25; }
+  .nm small { display:block; font-size:11px; color:var(--mut); }
+  .nm.hosp { opacity:.55; }
+  .hb { display:inline-block; background:#fee2e2; color:#b91c1c; border-radius:6px; font-size:11px; font-weight:700; padding:1px 6px; margin-left:6px; vertical-align:middle; }
+  .nm.done { border-color:var(--ok); color:var(--ok); }
+  .nm.on { background:var(--c); border-color:var(--c); color:#fff; opacity:1; }
+  .nm.on small { color:#dbe6ff; }
+  .nm small.nx { color:#1d4ed8; }
+  .hb.xb { background:#fef3c7; color:#92400e; }
+  .extall { margin-left:auto; margin-right:10px; border:1px solid #f59e0b; background:#fffbeb; color:#92400e; border-radius:8px; font-size:12px; font-weight:700; padding:3px 8px; cursor:pointer; }
+  .chip.tr { text-align:left; line-height:1.25; padding:7px 11px; }
+  .chip.tr small { display:block; font-size:11px; color:var(--mut); }
+  .chip.tr.on small { color:#dbe6ff; }
+  .nm.on small.nx { color:#fff; }
+  .sel { display:flex; align-items:center; gap:8px; background:var(--cl); border-radius:10px; padding:10px 12px; font-size:16px; font-weight:700; }
+  .sel span { flex:1; } .sel small { font-weight:400; color:var(--mut); font-size:12px; display:block; }
+  .x { border:0; background:none; font-size:20px; color:var(--mut); cursor:pointer; padding:0 4px; }
+  details summary { font-size:13px; color:var(--mut); cursor:pointer; padding:4px 0; }
+  details textarea { margin-top:6px; height:44px; }
+  .big { width:100%; border:0; border-radius:12px; padding:15px; font-size:17px; font-weight:700; background:var(--c); color:#fff; cursor:pointer; }
+  .big:disabled { background:#a7b4cc; }
+  .list .it { display:flex; gap:8px; align-items:center; padding:9px 0; border-top:1px solid #eef0f4; }
+  .list .it:first-of-type { border-top:0; }
+  .flb { flex:none; background:#eef2f7; border-radius:6px; font-size:12px; padding:3px 6px; font-weight:700; }
+  .it .t { flex:1; font-size:15px; } .it .t small { display:block; color:var(--mut); font-size:13px; }
+  .empty { color:var(--mut); font-size:14px; text-align:center; padding:14px 0; }
+  .help { display:inline-flex; width:17px; height:17px; border-radius:50%; background:#e5e7eb; color:#4b5563; font-size:11px; align-items:center; justify-content:center; position:relative; cursor:help; font-weight:700; }
+  .help .tip { display:none; position:absolute; left:50%; top:22px; transform:translateX(-50%); width:220px; background:#111827; color:#fff; font-weight:400; font-size:12px; line-height:1.45; padding:8px 10px; border-radius:8px; z-index:20; }
+  .help:hover .tip, .help:focus .tip { display:block; }
+  #load { position:fixed; inset:0; background:rgba(255,255,255,.75); display:none; align-items:center; justify-content:center; flex-direction:column; gap:12px; z-index:50; font-size:15px; color:#374151; }
+  #load.show { display:flex; }
+  .spin { width:42px; height:42px; border:4px solid #dbe3f3; border-top-color:var(--c); border-radius:50%; animation:sp 0.8s linear infinite; }
+  @keyframes sp { to { transform:rotate(360deg); } }
+  #toast { position:fixed; left:50%; top:64px; transform:translateX(-50%); background:#111827; color:#fff; padding:10px 16px; border-radius:10px; font-size:14px; display:none; z-index:60; max-width:90%; }
+  .sheet { position:fixed; inset:0; background:rgba(0,0,0,.4); display:none; align-items:center; justify-content:center; padding:16px; z-index:40; }
+  .sheet.show { display:flex; }
+  .sheet .box { background:#fff; width:100%; max-width:480px; max-height:90vh; overflow:auto; border-radius:16px; padding:18px 16px; box-shadow:0 10px 30px rgba(0,0,0,.25); }
+  .sheet pre { background:var(--bg); border-radius:10px; padding:12px; white-space:pre-wrap; font-family:inherit; font-size:15px; margin:10px 0; max-height:45vh; overflow:auto; }
+  .chip.past { color:#9ca3af; background:#f3f4f6; border-color:#e5e7eb; }
+  .chip.today { color:#15803d; border-color:#16a34a; font-weight:700; }
+  .chip.fut { color:#1d4ed8; border-color:#bfdbfe; }
+  .chip.past.on { background:#6b7280!important; border-color:#6b7280!important; }
+  .chip.today.on { background:#16a34a!important; border-color:#16a34a!important; }
+  #todayTxt { font-size:13px; color:#15803d; font-weight:700; margin-left:auto; margin-right:10px; }
+  #selList { margin-bottom:8px; }
+  #selList .chip { background:var(--cl); border-color:var(--c); color:var(--c); font-weight:700; padding:6px 10px; font-size:14px; }
+  .warn { color:var(--no); font-size:14px; font-weight:700; }
+  .btns { display:flex; gap:8px; } .btns .big:first-child { background:#e5e7eb; color:#111; flex:0 0 32%; }
+</style>
+</head>
+<body>
+<header><h1>가정간호 등록</h1><span class="ver" id="ver"></span><span id="upd" style="display:none;font-size:12px;color:var(--mut);margin-left:8px">최신 내용 받는 중…</span><span id="todayTxt"></span></header>
+<main>
+  <div class="colL">
+  <div class="card">
+    <div class="seg" id="hosp"></div>
+  </div>
+
+  <div class="card">
+    <p class="lab">방문일 <span class="help" tabindex="0">?<span class="tip">시트에 만들어진 날짜가 보입니다(회색은 지난 날, 초록은 오늘, 파랑은 앞으로 올 날. 지난 날짜는 최근 2개만). 누군가 새 날짜로 등록하면 날짜 탭이 생기고 다른 사람에게도 이 줄에 나타납니다.</span></span></p>
+    <div class="row" id="dates"></div>
+  </div>
+
+  <div class="card">
+    <p class="lab">어르신 <span class="help" tabindex="0">?<span class="tip">'어르신' 시트의 현재 명단입니다. 흐린 이름은 입원 중(퇴원 예정이면 확인 후 고를 수 있음), 초록 이름은 이번 방문에 이미 등록된 분입니다. 이름 아래 회색 글씨는 지난 처치, 파란 글씨는 앞으로 받을 예정 처치입니다. 이름을 누르면 파랗게 선택됩니다. 여러 명을 골라 같은 처치로 한 번에 등록할 수 있고, 같은 이름을 다시 누르면 취소됩니다.</span></span></p>
+    <div id="pickArea">
+      <div class="row" id="floors" style="margin-bottom:8px"></div>
+      <input type="text" id="q" placeholder="이름 찾기" autocomplete="off" style="margin-bottom:6px">
+      <div id="rooms"></div>
+    </div>
+  </div>
+
+  </div>
+  <div class="colR">
+  <div class="card">
+    <p class="lab">처치내용 <span class="help" tabindex="0">?<span class="tip">여러 개를 고를 수 있습니다. 목록에 없으면 아래 칸에 직접 씁니다.</span></span></p>
+    <div class="row" id="treats" style="margin-bottom:8px"></div>
+    <input type="text" id="treatEtc" placeholder="직접 입력">
+    <details><summary>비고</summary>
+      <textarea id="n1" placeholder="비고1 (처치하는 사유)"></textarea>
+      <textarea id="n2" placeholder="비고2"></textarea>
+    </details>
+  </div>
+
+  <div class="row" id="selList"></div>
+  <button class="big" id="addBtn" disabled>등록</button>
+
+  <div class="card list" style="margin-top:12px">
+    <p class="lab" style="justify-content:space-between"><span id="listTitle">이번 방문 목록</span><button id="extAll" class="extall" style="display:none"></button><a id="sheetLink" href="#" target="_blank" rel="noopener" style="font-weight:400;font-size:13px;color:var(--c);text-decoration:none">시트 보기 ↗</a></p>
+    <div id="list"><div class="empty">등록된 어르신이 없습니다</div></div>
+  </div>
+  </div>
+</main>
+
+
+<div class="sheet" id="askSheet"><div class="box">
+  <div id="askMsg" style="font-size:16px;font-weight:700;white-space:pre-line;margin:4px 0 14px"></div>
+  <div class="btns"><button class="big" id="askNo">취소</button><button class="big" id="askYes">확인</button></div>
+</div></div>
+
+<div class="sheet" id="delSheet"><div class="box">
+  <div class="lab" id="delTitle">지우기</div>
+  <p class="lab" style="margin-top:10px">지우는 사유</p>
+  <div class="row" id="why" data-w="취소"><button class="chip on" data-w="취소">취소</button><button class="chip" data-w="입원">입원</button><button class="chip" data-w="퇴소">퇴소</button><button class="chip" data-w="직접쓰기">직접쓰기</button></div>
+  <input type="text" id="whyEtc" placeholder="사유 직접 입력" style="display:none;margin-top:8px">
+  <div class="btns" style="margin-top:14px"><button class="big" id="delCancel">닫기</button><button class="big" id="delGo" style="background:#dc2626">지우기</button></div>
+</div></div>
+
+<div id="load"><div class="spin"></div><div id="loadTxt">불러오는 중</div></div>
+<div id="toast"></div>
+
+<script>window.API="https://script.google.com/macros/s/AKfycbw59X1c8ugk7MAKV3GK62EeKCt-Vrfk8G4rB5ExzKfLE0cKDu9yR1Fd8Cy2taPtDzC7/exec";</script>
+<script>
+let BOOT = null; try { BOOT = JSON.parse(document.getElementById('boot').textContent); } catch (e) {}
+/* ---------- 서버 호출 (구글 밖에서 열면 시험용 가짜 데이터) ---------- */
+const call = (fn, ...args) => new Promise((res, rej) => {
+  if (window.API) {   // 휴대폰용 정적 페이지: 쿠키 없이 데이터만 주고받음 → 구글 로그인 상태와 무관
+    fetch(window.API, { method: 'POST', credentials: 'omit', redirect: 'follow', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ fn, args }) })
+      .then(r => r.json()).then(j => j.ok ? res(j.data) : rej(j.error)).catch(e => rej('연결 오류: ' + (e && e.message || e)));
+  } else if (window.google && google.script && google.script.run) {
+    google.script.run.withSuccessHandler(res).withFailureHandler(e => rej(e && e.message || e))[fn](...args);
+  } else { setTimeout(() => { try { res(MOCK[fn](...args)); } catch (e) { rej(e.message); } }, 250); }
+});
+
+const S = { h: null, date: null, floor: null, picks: [], treats: new Set(), H: null, entries: [] };
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' }[c]));
+function loading(on, txt) { $('loadTxt').textContent = txt || '불러오는 중'; $('load').classList.toggle('show', !!on); }
+function toast(m) { const t = $('toast'); t.textContent = m; t.style.display = 'block'; clearTimeout(t._t); t._t = setTimeout(() => t.style.display = 'none', 2200); }
+function showErr(m) { let d = $('errbox'); if (!d) { d = document.createElement('div'); d.id = 'errbox'; d.style.cssText = 'position:fixed;top:56px;left:12px;right:12px;z-index:99;background:#fde8e8;color:#9b1c1c;border:1px solid #f5b5b5;border-radius:10px;padding:10px 12px;font-size:14px;white-space:pre-wrap'; document.body.appendChild(d); } d.textContent = '오류: ' + m; }
+window.addEventListener('error', e => showErr(e.message));
+window.addEventListener('unhandledrejection', e => showErr(e.reason && e.reason.message || e.reason));
+async function run(txt, p) { loading(true, txt); try { return await p; } catch (e) { showErr(e); throw e; } finally { loading(false); } }
+
+async function init() {
+  if (BOOT && BOOT.err) showErr(BOOT.err);
+  const I = window._I = BOOT && BOOT.init ? BOOT.init : await run('불러오는 중', call('getInit'));
+  $('ver').textContent = 'v' + I.version;
+  $('todayTxt').textContent = '오늘 ' + lab(todayKey());
+  $('hosp').innerHTML = I.hospitals.map(h => `<button data-h="${h.key}">${esc(h.name)}</button>`).join('');
+  $('hosp').onclick = e => { const b = e.target.closest('button'); if (b) selectHosp(b.dataset.h); };
+  $('floors').innerHTML = I.floors.map(f => `<button class="fl" data-f="${f}">${f}층</button>`).join('');
+  $('floors').onclick = e => { const b = e.target.closest('button'); if (!b) return; S.floor = Number(b.dataset.f); $('q').value = ''; drawRooms(); };
+  let last = null; try { last = localStorage.getItem('gh_hosp'); } catch (e) {}
+  selectHosp(last && I.hospitals.some(h => h.key === last) ? last : I.hospitals[0].key);
+}
+
+async function selectHosp(h) {
+  S.h = h; try { localStorage.setItem('gh_hosp', h); } catch (e) {}
+  resetInput(); S.dateTouched = false;
+  [...$('hosp').children].forEach(b => b.classList.toggle('on', b.dataset.h === h));
+  if (!S.floor) S.floor = 3;
+  const pre = BOOT && BOOT.hosp && BOOT.hosp[h];
+  if (pre) { delete BOOT.hosp[h]; keep(h, pre); S.H = pre; S.date = pre.defaultDate; drawDates(); drawTreats(); clearPick(); drawEntries(pre.first); return; }
+  let saved = null; try { saved = JSON.parse(localStorage.getItem('gh_H_' + h) || 'null'); } catch (e) {}
+  const show = H => { S.H = H; S.date = H.defaultDate; drawDates(); drawTreats(); clearPick(); drawEntries(H.first); };
+  if (saved && saved.first) {   // 지난번 저장본을 바로 보여 주고, 최신 내용은 뒤에서 받아 바꾼다
+    show(saved);
+    $('upd').style.display = '';
+    try { const H = await call('getHospital', h); if (S.h === h) { if (!S.picks.length && !S.dateTouched) show(H); else { S.H.residents = H.residents; S.H.dates = H.dates; drawDates(); drawRooms(); } } keep(h, H); }
+    catch (e) { showErr(e); } finally { $('upd').style.display = 'none'; }
+    return;
+  }
+  const H = await run('명단 불러오는 중', call('getHospital', h));
+  keep(h, H); show(H);
+}
+function keep(h, H) { try { localStorage.setItem('gh_H_' + h, JSON.stringify(H)); } catch (e) {} }
+function drawDates() {
+  const keys = S.H.dates.map(d => d.key);
+  if (!keys.includes(S.date)) S.H.dates.unshift({ key: S.date, label: lab(S.date) });
+  const tk = todayKey(); $('todayTxt').textContent = '오늘 ' + lab(tk);
+  $('dates').innerHTML = S.H.dates.map(d => `<button class="chip ${d.key < tk ? 'past' : d.key === tk ? 'today' : 'fut'} ${d.key === S.date ? 'on' : ''}" data-k="${d.key}">${esc(d.label)}${d.key === tk ? ' 오늘' : ''}</button>`).join('')
+    + `<button class="chip" id="otherDate">+ 새 날짜</button><input type="date" id="dpick" style="display:none;width:auto">`;
+  $('dates').onclick = async e => {
+    const b = e.target.closest('button'); if (!b) return;
+    if (b.id === 'otherDate') { const p = $('dpick'); p.style.display = 'block'; p.showPicker ? (() => { try { p.showPicker(); } catch (e) { p.focus(); } })() : p.focus(); return; }
+    if (S.date !== b.dataset.k) resetInput();
+    S.dateTouched = true; S.date = b.dataset.k; drawDates(); check(); await loadEntries();
+  };
+  $('dpick').onchange = async e => { if (!e.target.value) return; resetInput(); S.dateTouched = true; S.date = e.target.value; drawDates(); check(); await loadEntries(); };
+}
+function todayKey() { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+function lab(k) { const d = new Date(k + 'T00:00:00'); return (d.getMonth() + 1) + '/' + d.getDate() + '(' + '일월화수목금토'[d.getDay()] + ')'; }
+
+// 버튼 아래 작은 글씨(정식·흔히 쓰는 이름). 시트에는 버튼 글자 그대로 들어간다
+const TNAME = { '영양제8만원': '비급여', '영양제3만원': '보험 알부민 IV', '비위관교체': '엘튜브 (L-tube)', '유치도뇨관 교체': '폴리 카테터', '혈액검사': 'Blood test (채혈)', '소변검사': 'Urine test (U/A)' };
+function drawTreats() {
+  $('treats').innerHTML = S.H.treats.map(t => `<button class="chip tr ${S.treats.has(t) ? 'on' : ''}" data-t="${esc(t)}">${esc(t)}${TNAME[t] ? '<small>' + esc(TNAME[t]) + '</small>' : ''}</button>`).join('');
+  $('treats').onclick = e => { const b = e.target.closest('button'); if (!b) return; const t = b.dataset.t; S.treats.has(t) ? S.treats.delete(t) : S.treats.add(t); drawTreats(); check(); };
+}
+
+const pk = p => p.name + '|' + p.floor + '|' + (p.room || '');   // 동명이인 구분: 이름+층+호실
+function drawRooms() {
+  [...$('floors').children].forEach(b => b.classList.toggle('on', Number(b.dataset.f) === S.floor && !$('q').value.trim()));
+  const q = $('q').value.trim();
+  const done = new Set(S.entries.map(e => e.name + '|' + e.floor));
+  const sel = new Set(S.picks.map(pk));
+  const list = S.H.residents.map((p, i) => Object.assign({ i }, p)).filter(p => q ? p.name.includes(q) : p.floor === S.floor);
+  let html = '';
+  if (!list.length) html = `<div class="empty">${q ? '명단에 없는 이름입니다' : '어르신이 없습니다'}</div>`;
+  const byRoom = {};
+  list.forEach(p => { const k = (q ? p.floor + '층 ' : '') + p.room; (byRoom[k] = byRoom[k] || []).push(p); });
+  html += Object.keys(byRoom).sort().map(r => `<div class="room"><div class="rn">${esc(r)}</div><div class="row">` +
+    byRoom[r].map(p => `<button class="nm ${p.hosp ? 'hosp' : ''} ${done.has(p.name + '|' + p.floor) ? 'done' : ''} ${sel.has(pk(p)) ? 'on' : ''}" data-i="${p.i}">${sel.has(pk(p)) ? '✓ ' : ''}${esc(p.name)}${p.hosp ? ' (입원)' : ''}` +
+      (p.last ? `<small>${esc(p.last.date)} ${esc(p.last.treat)}</small>` : '') + (p.next ? `<small class="nx">${esc(p.next.date)} 예정 ${esc(p.next.treat)}</small>` : '') + `</button>`).join('') + `</div></div>`).join('');
+  if (q && !S.H.residents.some(p => p.name === q))   // 명단에 없는 이름: 층을 직접 골라 등록
+    html += `<p class="lab" style="margin-top:8px">'${esc(q)}' 명단에 없음 · 층을 골라 선택</p><div class="row" id="manual">` +
+      [3, 4, 5, 6, 7].map(fl => `<button class="chip ${sel.has(q + '|' + fl + '|') ? 'on' : ''}" data-f="${fl}">${fl}층</button>`).join('') + '</div>';
+  $('rooms').innerHTML = html;
+  const m = $('manual'); if (m) m.onclick = e => { const b = e.target.closest('button'); if (b) setPick({ name: q, floor: Number(b.dataset.f), room: '', last: null, manual: true }); };
+}
+$('rooms').onclick = e => { const b = e.target.closest('.nm'); if (!b) return; setPick(S.H.residents[Number(b.dataset.i)]); };
+$('q').oninput = drawRooms;
+
+async function setPick(p) {   // 누르면 선택, 다시 누르면 취소. 여러 명 고를 수 있음
+  const k = pk(p), i = S.picks.findIndex(x => pk(x) === k);
+  if (i >= 0) S.picks.splice(i, 1);
+  else {
+    if (p.hosp && !(await ask(p.name + ' 님은 명단에 입원 중으로 되어 있습니다.\n퇴원 예정이면 고르세요.\n시트 비고에 "입원 중 - 방문 전 확인 필요"가 함께 적힙니다.', '고르기'))) return;
+    S.picks.push(p);
+  }
+  drawRooms(); check();
+}
+function clearPick() { S.picks = []; drawRooms(); check(); }
+$('selList').onclick = e => { const b = e.target.closest('button'); if (b) setPick(S.picks[Number(b.dataset.i)]); };
+const who = p => p.floor + '층 ' + (p.room ? p.room + '호 ' : '') + p.name;
+$('treatEtc').oninput = check;
+function treatText() { return [...S.treats, $('treatEtc').value.trim()].filter(Boolean).join(','); }
+function check() {
+  const n = S.picks.length, ok = !!(n && treatText()) && !S.saving;
+  $('addBtn').disabled = !ok;
+  $('addBtn').textContent = !n ? '어르신을 고르세요' : !treatText() ? '처치를 고르세요' : lab(S.date) + ' · ' + (n === 1 ? who(S.picks[0]) : n + '명') + ' 등록';
+  $('selList').innerHTML = n ? S.picks.map((p, i) => `<button class="chip" data-i="${i}">${esc(who(p))} ×</button>`).join('') : '';
+}
+function resetInput() { S.treats.clear(); $('treatEtc').value = ''; $('n1').value = ''; $('n2').value = ''; if (S.H) drawTreats(); }
+
+async function loadEntries() {
+  const r = await run('목록 불러오는 중', call('getEntries', S.h, S.date));
+  drawEntries(r);
+}
+function drawEntries(r) {
+  if (r.error) showErr(r.error); else { const d = $('errbox'); if (d) d.remove(); }
+  S.entries = r.entries;
+  $('listTitle').textContent = r.label + ' 방문 목록 (' + r.entries.length + '명)';
+  $('sheetLink').href = r.url || S.H.url || '#';
+  const staff = !!(window._I && window._I.staff);
+  $('sheetLink').style.display = staff ? '' : 'none';
+  const nx = r.entries.filter(e => e.ext).length;
+  $('extAll').style.display = staff && nx ? '' : 'none';
+  $('extAll').textContent = '외부 등록 ' + nx + '건 모두 지우기';
+  $('list').innerHTML = r.entries.length ? r.entries.map((e, i) => `<div class="it"><span class="flb">${e.room ? e.room + '호' : e.floor + '층'}</span><div class="t">${esc(e.name)}${e.hosp ? '<span class="hb">입원 중 · 확인 필요</span>' : ''}${e.ext && staff ? '<span class="hb xb">외부 · ' + esc(e.ext) + '</span>' : ''}<small>${esc(e.treat)}${e.n1 ? ' · ' + esc(e.n1) : ''}${e.n2 ? ' · ' + esc(e.n2) : ''}</small></div>${staff ? `<button class="x" data-i="${i}" aria-label="지우기">×</button>` : ''}</div>`).join('')
+    : '<div class="empty">등록된 어르신이 없습니다</div>';
+  drawRooms();
+}
+/** 앱 안 확인창 (브라우저 기본 창 대신) */
+function ask(msg, yes) {
+  return new Promise(res => {
+    $('askMsg').textContent = msg; $('askYes').textContent = yes || '확인';
+    $('askSheet').classList.add('show');
+    const done = v => { $('askSheet').classList.remove('show'); $('askYes').onclick = $('askNo').onclick = null; res(v); };
+    $('askYes').onclick = () => done(true); $('askNo').onclick = () => done(false);
+  });
+}
+$('extAll').onclick = async () => {
+  const n = S.entries.filter(e => e.ext).length;
+  if (!n || !(await ask($('listTitle').textContent.split(' 방문')[0] + ' 외부(휴대폰 링크)로 올라온 ' + n + '건을 모두 지웁니다.\n앱기록에는 일괄 삭제로 남습니다.', n + '건 지우기'))) return;
+  const r = await run('지우는 중', call('deleteExternal', S.h, S.date));
+  drawEntries(r); toast(r.removed + '건 지웠습니다');
+};
+/** 기기 이름 (외부 등록 기록용): 안드로이드는 모델명, 아이폰은 iPhone */
+let DEVM = '';   // 크롬 안드로이드는 기본 정보에 모델명을 숨겨서 따로 물어본다
+try { navigator.userAgentData && navigator.userAgentData.getHighEntropyValues(['model']).then(v => { DEVM = (v.model || '').trim(); }).catch(() => {}); } catch (e) {}
+function devName() {
+  if (DEVM) return DEVM;
+  const u = navigator.userAgent || '';
+  let m = u.match(/Android[^;)]*;\s*(?:[a-z]{2}[-_][a-z]{2};\s*)?([^;)]+?)(?:\s+Build|\))/i);
+  if (m && m[1] && !/^(K|wv)$/.test(m[1].trim())) return m[1].trim();
+  if (/iPhone/.test(u)) return 'iPhone'; if (/iPad/.test(u)) return 'iPad';
+  if (/Android/.test(u)) return 'Android'; if (/Windows/.test(u)) return 'Windows PC'; if (/Mac/.test(u)) return 'Mac';
+  return '기기 모름';
+}
+let DEL = null;
+$('list').onclick = e => {
+  const b = e.target.closest('.x'); if (!b) return;
+  DEL = S.entries[b.dataset.i];
+  $('delTitle').textContent = (DEL.room ? DEL.room + '호 ' : DEL.floor + '층 ') + DEL.name + ' (' + DEL.treat + ') 지우기';
+  drawWhy('취소'); $('whyEtc').value = '';
+  $('delSheet').classList.add('show');
+};
+function drawWhy(w) { $('why').dataset.w = w; [...$('why').children].forEach(b => b.classList.toggle('on', b.dataset.w === w)); $('whyEtc').style.display = w === '직접쓰기' ? '' : 'none'; if (w === '직접쓰기') $('whyEtc').focus(); }
+$('why').onclick = e => { const b = e.target.closest('button'); if (b) drawWhy(b.dataset.w); };
+$('delCancel').onclick = () => $('delSheet').classList.remove('show');
+$('delGo').onclick = async () => {
+  const w = $('why').dataset.w, why = w === '직접쓰기' ? $('whyEtc').value.trim() : w;
+  if (!why) { $('whyEtc').focus(); return; }
+  $('delSheet').classList.remove('show');
+  const it = DEL;
+  drawEntries(await run('지우는 중', call('deleteEntry', S.h, S.date, it.floor, it.col, it.name, why)));
+  toast('지웠습니다 (' + why + ')');
+};
+
+$('addBtn').onclick = async () => {
+  const ps = S.picks.slice(); if (!ps.length || S.saving) return;
+  const dup = ps.filter(p => S.entries.some(e => e.name === p.name && e.floor === p.floor));
+  if (dup.length && !(await ask(dup.map(p => p.name).join(', ') + ' 님은 이번 방문에 이미 있습니다.\n한 번 더 넣을까요?', '한 번 더 넣기'))) return;
+  const list = ps.map(p => ({ floor: p.floor, name: p.name, treat: treatText(), n1: $('n1').value, n2: $('n2').value }));
+  const sig = JSON.stringify([S.h, S.date, list]);
+  if (!S.pend || S.pend.sig !== sig) S.pend = { sig, rid: Date.now() + '-' + Math.random().toString(36).slice(2) };   // 실패 뒤 같은 내용으로 다시 누르면 같은 요청ID → 두 번 안 들어감
+  S.saving = true; check();
+  let r;
+  try { r = await run('시트에 저장하는 중', call('addEntries', S.h, S.date, list, S.pend.rid, devName())); S.pend = null; }
+  finally { S.saving = false; check(); }
+  S.floor = ps[ps.length - 1].floor; $('q').value = ''; resetInput();
+  clearPick(); drawEntries(r);
+  toast((ps.length === 1 ? ps[0].name + ' 님' : ps.length + '명') + ' 등록했습니다');
+};
+
+
+/* ---------- 시험용 가짜 데이터 (구글 밖에서만 사용) ---------- */
+const MOCK = (() => {
+  const R = [
+    ['이정순',3,'301'],['장영자',3,'301',1],['고숙자',3,'301'],['우상기',3,'301'],['김춘기',3,'302'],['김대순3',3,'302'],['허창례',3,'304'],['김순자3',3,'304'],['백영자',3,'304'],
+    ['정또선',4,'408'],['안옥단',4,'401'],['박정숙',5,'510'],['심희순',5,'502'],['이효인',6,'604'],['김채순',6,'604'],['황금례',6,'603'],['유재귀',7,'709'],['최재희',7,'704']];
+  const last = { '허창례':['12/10(목)','영양제8만원'], '김채순':['12/10(목)','도뇨관 교체'], '박정숙':['12/10(목)','비위관교체'], '황금례':['12/15(화)','도뇨관 교체'] };
+  let E = [{ floor:6, room:'603', col:2, name:'황금례', treat:'도뇨관 교체', n1:'', n2:'', ext:'SM-S918N' }, { floor:7, room:'709', col:2, name:'유재귀', treat:'비위관,도뇨교체', n1:'', n2:'' }];
+  return {
+    getInit: () => ({ version:1, staff: !/ext/.test(location.search), hospitals:[{ key:'bucheon', name:'부천우리' }, { key:'daniel', name:'다니엘' }], floors:[3,4,5,6,7] }),
+    getHospital: () => ({ url:'https://docs.google.com/spreadsheets/d/1_WZc2SsCXTpg4A7DA5otwUaM2bWV6ww5cPSiUNjqOOk/edit', dates:[{ key:'2026-12-08', label:'12/8(화)', past:true }, { key:'2026-12-10', label:'12/10(목)', past:true }, { key:'2026-12-15', label:'12/15(화)' }, { key:'2026-12-17', label:'12/17(목)' }, { key:'2026-12-22', label:'12/22(화)' }], defaultDate:'2026-12-15', first:{ exists:true, label:'12/15(화)', entries:[] },
+      treats:['영양제8만원','비위관교체','도뇨관 교체','욕창처치'],
+      residents: R.map(r => ({ name:r[0], floor:r[1], room:r[2], hosp:!!r[3], last: last[r[0]] ? { date:last[r[0]][0], treat:last[r[0]][1] } : null, next: r[0]==='이정순' ? { date:'1/7(목)', treat:'비위관교체' } : null })) }),
+    getEntries: (h, k) => ({ exists:true, label: lab(k), entries:E }),
+    addEntries: (h, k, list) => { list.forEach(e => MOCK.addEntry(h, k, e)); return MOCK.getEntries(h, k); },
+    addEntry: (h, k, e) => { const p = R.find(r => r[0] === e.name && r[1] === e.floor); E.push(Object.assign({ col: 9, room: p ? p[2] : '' }, e)); E.sort((a, b) => a.floor - b.floor); return MOCK.getEntries(h, k); },
+    deleteExternal: (h, k) => { const n = E.filter(e => e.ext).length; E = E.filter(e => !e.ext); return Object.assign(MOCK.getEntries(h, k), { removed: n }); },
+    deleteEntry: (h, k, f, c, n, w) => { E = E.filter(e => e.name !== n); return MOCK.getEntries(h, k); },
+  };
+})();
+init();
+</script>
+</body>
+</html>
