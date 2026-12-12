@@ -13,7 +13,7 @@
   * { box-sizing:border-box; }
   body { margin:0; font-family:-apple-system,'Apple SD Gothic Neo','Malgun Gothic',sans-serif; background:var(--bg); color:#111; word-break:keep-all; overflow-wrap:break-word; }
   header { position:sticky; top:0; z-index:5; background:#fff; border-bottom:1px solid var(--bd); padding:10px 14px; display:flex; align-items:center; gap:10px; }
-  header h1 { font-size:17px; margin:0; }
+  header h1 { font-size:19px; margin:0; }
   header .r { margin-left:auto; display:flex; gap:6px; align-items:center; font-size:12px; color:var(--mut); }
   main { max-width:900px; margin:0 auto; padding:12px; }
   .seg { display:flex; gap:6px; margin-bottom:10px; }
@@ -25,26 +25,27 @@
   .dates button.today { border-color:#059669; color:#047857; }
   .dates button.on { background:var(--c); border-color:var(--c); color:#fff; }
   .sum { background:#fff; border:1px solid var(--bd); border-radius:12px; padding:12px 14px; margin-bottom:12px; }
-  .sum h2 { font-size:18px; margin:0 0 8px; }
+  .sum h2 { font-size:26px; margin:0 0 8px; }
   .tags { display:flex; flex-wrap:wrap; gap:6px; }
-  .tag { background:#eef2ff; color:#3730a3; border-radius:8px; padding:4px 9px; font-size:13px; font-weight:600; }
+  .tag { background:#eef2ff; color:#3730a3; border-radius:8px; padding:6px 11px; font-size:17px; font-weight:600; }
   .fl { background:#fff; border:1px solid var(--bd); border-radius:12px; margin-bottom:10px; overflow:hidden; }
-  .fl h3 { margin:0; padding:9px 14px; font-size:15px; background:#f8fafc; border-bottom:1px solid var(--bd); display:flex; justify-content:space-between; }
-  .row { display:grid; grid-template-columns:64px 1fr; gap:10px; padding:10px 14px; border-top:1px solid #eef0f3; }
+  .fl h3 { margin:0; padding:11px 16px; font-size:19px; background:#f8fafc; border-bottom:1px solid var(--bd); display:flex; justify-content:space-between; }
+  .row { display:grid; grid-template-columns:72px 1fr; gap:12px; padding:14px 16px; border-top:1px solid #eef0f3; }
   .row:first-of-type { border-top:0; }
-  .rm { font-size:13px; color:var(--mut); padding-top:2px; }
-  .nm { font-size:16px; font-weight:700; }
-  .tr { font-size:15px; margin-top:2px; }
-  .nt { font-size:13px; color:#374151; margin-top:3px; }
+  .rm { font-size:17px; color:var(--mut); padding-top:2px; }
+  .nm { font-size:24px; font-weight:700; }
+  .tr { font-size:20px; margin-top:4px; color:#1d4ed8; font-weight:600; }
+  .nt { font-size:17px; color:#374151; margin-top:4px; }
   .nt b { color:var(--mut); font-weight:600; }
-  .hb { display:inline-block; background:#fee2e2; color:#b91c1c; border-radius:6px; font-size:12px; font-weight:700; padding:1px 6px; margin-left:6px; vertical-align:middle; }
-  .empty { text-align:center; color:var(--mut); padding:40px 0; }
-  .btn { border:1px solid var(--bd); background:#fff; border-radius:8px; padding:5px 10px; font-size:13px; cursor:pointer; }
+  .hb { display:inline-block; background:#fee2e2; color:#b91c1c; border-radius:6px; font-size:15px; font-weight:700; padding:1px 6px; margin-left:6px; vertical-align:middle; }
+  .empty { text-align:center; color:var(--mut); padding:40px 0; font-size:20px; }
+  .btn { border:1px solid var(--bd); background:#fff; border-radius:8px; padding:7px 12px; font-size:15px; cursor:pointer; }
   #load { position:fixed; inset:0; background:rgba(255,255,255,.7); display:none; align-items:center; justify-content:center; flex-direction:column; gap:10px; z-index:9; }
   #load.show { display:flex; }
   .spin { width:38px; height:38px; border:4px solid #dbe6ff; border-top-color:var(--c); border-radius:50%; animation:sp 1s linear infinite; }
   @keyframes sp { to { transform:rotate(360deg); } }
   #err { display:none; background:#fde8e8; color:#9b1c1c; border:1px solid #f5b5b5; border-radius:10px; padding:10px 12px; margin-bottom:10px; font-size:14px; }
+  @media (max-width:600px) { .pr { display:none; } header .r span { display:none; } }
   @media print {
     header .r, .seg, .dates, #load { display:none !important; }
     body { background:#fff; } .fl, .sum { break-inside:avoid; border-color:#999; }
@@ -52,9 +53,8 @@
 </style>
 </head>
 <body>
-<header><h1 id="ttl">가정간호 방문 목록</h1><div class="r"><span id="upd"></span><button class="btn" onclick="load(true)">새로고침</button><button class="btn" onclick="print()">인쇄</button></div></header>
+<header><h1 id="ttl">가정간호 방문 목록</h1><div class="r"><span id="upd"></span><button class="btn" onclick="load(true)">새로고침</button><button class="btn pr" onclick="print()">인쇄</button></div></header>
 <main>
-  <div class="dates" id="dates"></div>
   <div id="err"></div>
   <div id="body"></div>
 </main>
@@ -75,10 +75,10 @@ function err(m) { $('err').style.display = m ? 'block' : 'none'; $('err').textCo
 async function loadList(quiet) {
   if (!quiet) busy(true);
   try {
-    const r = await call('getView', TOK, S.date);
+    const r = await call('getView', TOK, '');   // 다음 방문일만
     S.dates = r.dates; S.date = r.date;
-    $('ttl').textContent = r.name + ' 가정간호 방문 목록'; document.title = r.name + ' 방문 목록';
-    drawDates(); draw(r); err('');
+    $('ttl').textContent = r.name + ' 가정간호'; document.title = r.name + ' 방문 목록';
+    draw(r); err('');
   } catch (e) { err(e.message || e); } finally { if (!quiet) busy(false); }
 }
 function drawDates() {
@@ -89,7 +89,8 @@ function draw(r) {
   const E = r.entries || [];
   const cnt = {};
   E.forEach(e => String(e.treat).split(/\s*,\s*/).filter(Boolean).forEach(t => cnt[t] = (cnt[t] || 0) + 1));
-  let h = `<div class="sum"><h2>${esc(r.label)} 방문 · ${E.length}명</h2><div class="tags">${Object.keys(cnt).map(t => `<span class="tag">${esc(t)} ${cnt[t]}</span>`).join('') || '<span style="color:var(--mut)">등록된 처치가 없습니다</span>'}</div></div>`;
+  if (r.none) { $('body').innerHTML = '<div class="empty">다음 방문 날짜가 아직 없습니다</div>'; return; }
+  let h = `<div class="sum"><h2>다음 방문 ${esc(r.label)}${r.today ? ' (오늘)' : ''} · ${E.length}명</h2><div class="tags">${Object.keys(cnt).map(t => `<span class="tag">${esc(t)} ${cnt[t]}</span>`).join('') || '<span style="color:var(--mut)">등록된 처치가 없습니다</span>'}</div></div>`;
   const floors = [...new Set(E.map(e => e.floor))].sort((a, b) => a - b);
   h += floors.map(f => {
     const xs = E.filter(e => e.floor === f).sort((a, b) => String(a.room).localeCompare(String(b.room)));
@@ -101,7 +102,6 @@ function draw(r) {
   const n = new Date(); $('upd').textContent = n.getHours() + ':' + String(n.getMinutes()).padStart(2, '0') + ' 기준';
 }
 function load() { return loadList(); }
-$('dates').onclick = e => { const b = e.target.closest('button'); if (!b) return; S.date = b.dataset.k; drawDates(); loadList(); };
 setInterval(() => { if (!document.hidden) loadList(true); }, 120000);   // 2분마다 조용히 새로고침
 window.addEventListener('hashchange', () => location.reload());
 if (TOK) loadList(); else err('링크가 올바르지 않습니다. 받은 링크를 그대로 열어 주세요.');
