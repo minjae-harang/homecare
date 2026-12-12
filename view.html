@@ -25,7 +25,9 @@
   .dates button.today { border-color:#059669; color:#047857; }
   .dates button.on { background:var(--c); border-color:var(--c); color:#fff; }
   .sum { background:#fff; border:1px solid var(--bd); border-radius:12px; padding:12px 14px; margin-bottom:12px; }
-  .sum h2 { font-size:26px; margin:0 0 8px; }
+  .when { font-size:34px; font-weight:800; color:#1d4ed8; margin-bottom:4px; }
+  .when .td { font-size:20px; background:#059669; color:#fff; border-radius:8px; padding:2px 8px; vertical-align:middle; }
+  .sum h2 { font-size:20px; margin:0 0 8px; }
   .tags { display:flex; flex-wrap:wrap; gap:6px; }
   .tag { background:#eef2ff; color:#3730a3; border-radius:8px; padding:6px 11px; font-size:17px; font-weight:600; }
   .fl { background:#fff; border:1px solid var(--bd); border-radius:12px; margin-bottom:10px; overflow:hidden; }
@@ -90,7 +92,8 @@ function draw(r) {
   const cnt = {};
   E.forEach(e => String(e.treat).split(/\s*,\s*/).filter(Boolean).forEach(t => cnt[t] = (cnt[t] || 0) + 1));
   if (r.none) { $('body').innerHTML = '<div class="empty">다음 방문 날짜가 아직 없습니다</div>'; return; }
-  let h = `<div class="sum"><h2>다음 방문 ${esc(r.label)}${r.today ? ' (오늘)' : ''} · ${E.length}명</h2><div class="tags">${Object.keys(cnt).map(t => `<span class="tag">${esc(t)} ${cnt[t]}</span>`).join('') || '<span style="color:var(--mut)">등록된 처치가 없습니다</span>'}</div></div>`;
+  const dd = new Date(r.date + 'T00:00:00'), WD = '일월화수목금토';
+  let h = `<div class="sum"><div class="when">${dd.getMonth() + 1}월 ${dd.getDate()}일 (${WD[dd.getDay()]})${r.today ? ' <span class="td">오늘</span>' : ''}</div><h2>다음 방문 · ${E.length}명</h2><div class="tags">${Object.keys(cnt).map(t => `<span class="tag">${esc(t)} ${cnt[t]}</span>`).join('') || '<span style="color:var(--mut)">등록된 처치가 없습니다</span>'}</div></div>`;
   const floors = [...new Set(E.map(e => e.floor))].sort((a, b) => a - b);
   h += floors.map(f => {
     const xs = E.filter(e => e.floor === f).sort((a, b) => String(a.room).localeCompare(String(b.room)));
