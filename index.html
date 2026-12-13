@@ -182,7 +182,10 @@ async function init() {
   $('hosp').innerHTML = I.hospitals.map(h => `<button data-h="${h.key}">${HLOGO[h.key] ? `<img src="data:image/png;base64,${HLOGO[h.key]}" alt="">` : ''}${esc(h.name)}</button>`).join('');
   $('hosp').onclick = async e => { const b = e.target.closest('button'); if (b && b.dataset.h !== S.h && await saveFirst()) selectHosp(b.dataset.h); };
   $('floors').innerHTML = I.floors.map(f => `<button class="fl" data-f="${f}">${f}층</button>`).join('');
-  $('floors').onclick = e => { const b = e.target.closest('button'); if (!b) return; S.floor = Number(b.dataset.f); $('q').value = ''; drawRooms(); };
+  $('floors').onclick = e => { const b = e.target.closest('button'); if (!b) return; S.floor = Number(b.dataset.f); $('q').value = ''; if (I.staff) try { localStorage.setItem('gh_floor', S.floor); } catch (e) {} drawRooms(); };
+  // 처음 층: 층 계정이면 그 층, 로그인한 PC는 지난번 고른 층, 로그인 없이(휴대폰 링크)는 직접 고르기
+  let lf = null; try { lf = Number(localStorage.getItem('gh_floor')) || null; } catch (e) {}
+  S.floor = I.floor || (I.staff ? lf : null);
   let last = null; try { last = localStorage.getItem('gh_hosp'); } catch (e) {}
   selectHosp(last && I.hospitals.some(h => h.key === last) ? last : I.hospitals[0].key);
 }
@@ -192,7 +195,6 @@ async function selectHosp(h) {
   const hc = HCOL[h] || HCOL.bucheon; document.documentElement.style.setProperty('--c', hc[0]); document.documentElement.style.setProperty('--cl', hc[1]); document.documentElement.style.setProperty('--cd', hc[2]); document.documentElement.style.setProperty('--cb', hc[3]);   // 병원별 색
   resetInput(); S.dateTouched = false;
   [...$('hosp').children].forEach(b => b.classList.toggle('on', b.dataset.h === h));
-  if (!S.floor) S.floor = 3;
   const pre = BOOT && BOOT.hosp && BOOT.hosp[h];
   if (pre) { delete BOOT.hosp[h]; keep(h, pre); S.H = pre; S.date = pre.defaultDate; drawDates(); drawTreats(); clearPick(); drawEntries(pre.first); return; }
   let saved = null; try { saved = JSON.parse(localStorage.getItem('gh_H_' + h) || 'null'); } catch (e) {}
@@ -249,6 +251,7 @@ function drawRooms() {
   const sel = new Set(S.picks.map(pk));
   const list = S.H.residents.map((p, i) => Object.assign({ i }, p)).filter(p => q ? p.name.includes(q) : p.floor === S.floor);
   let html = '';
+  if (!q && !S.floor) { $('rooms').innerHTML = '<div class="empty" style="font-weight:700;color:var(--c)">층을 고르세요</div>'; return; }
   if (!list.length) html = `<div class="empty">${q ? '명단에 없는 이름입니다' : '어르신이 없습니다'}</div>`;
   const byRoom = {};
   list.forEach(p => { const k = (q ? p.floor + '층 ' : '') + p.room; (byRoom[k] = byRoom[k] || []).push(p); });
