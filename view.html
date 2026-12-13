@@ -47,6 +47,14 @@
   .spin { width:38px; height:38px; border:4px solid #dbe6ff; border-top-color:var(--c); border-radius:50%; animation:sp 1s linear infinite; }
   @keyframes sp { to { transform:rotate(360deg); } }
   #err { display:none; background:#fde8e8; color:#9b1c1c; border:1px solid #f5b5b5; border-radius:10px; padding:10px 12px; margin-bottom:10px; font-size:14px; }
+  .sheet { position:fixed; inset:0; background:rgba(0,0,0,.4); display:none; align-items:center; justify-content:center; padding:16px; z-index:20; }
+  .sheet.show { display:flex; }
+  .gbox { background:#fff; width:100%; max-width:520px; max-height:90vh; border-radius:16px; display:flex; flex-direction:column; overflow:hidden; box-shadow:0 10px 30px rgba(0,0,0,.25); }
+  .ghead { display:flex; align-items:center; justify-content:space-between; padding:14px 16px; border-bottom:1px solid var(--bd); font-size:19px; }
+  .gbody { overflow:auto; padding:8px 18px 18px; font-size:17px; line-height:1.65; }
+  .gbody ol { padding-left:22px; margin:6px 0; } .gbody li { margin:8px 0; }
+  .gnote { background:var(--cl); border-radius:8px; padding:9px 11px; font-size:15px; margin-top:10px; }
+  @media print { .sheet { display:none !important; } }
   @media (max-width:600px) { .pr { display:none; } header .r span { display:none; } }
   @media print {
     header .r, .seg, .dates, #load { display:none !important; }
@@ -55,11 +63,15 @@
 </style>
 </head>
 <body>
-<header><h1 id="ttl">가정간호 방문 목록</h1><div class="r"><span id="upd"></span><button class="btn" onclick="load(true)">새로고침</button><button class="btn pr" onclick="print()">인쇄</button></div></header>
+<header><h1 id="ttl">가정간호 방문 목록</h1><div class="r"><span id="upd"></span><button class="btn" id="gOpen" type="button">사용법</button><button class="btn" onclick="load(true)">새로고침</button><button class="btn pr" onclick="print()">인쇄</button></div></header>
 <main>
   <div id="err"></div>
   <div id="body"></div>
 </main>
+<div class="sheet" id="guideSheet"><div class="gbox" role="dialog" aria-modal="true" aria-labelledby="gTitle">
+  <div class="ghead"><b id="gTitle">사용법</b><button class="btn" id="gClose" type="button">닫기</button></div>
+  <div class="gbody" id="gBody"></div>
+</div></div>
 <div id="load"><div class="spin"></div><div>불러오는 중</div></div>
 <script>
 const API = 'https://script.google.com/macros/s/AKfycbw59X1c8ugk7MAKV3GK62EeKCt-Vrfk8G4rB5ExzKfLE0cKDu9yR1Fd8Cy2taPtDzC7/exec';
@@ -79,7 +91,7 @@ async function loadList(quiet) {
   try {
     const r = await call('getView', TOK, '');   // 다음 방문일만
     S.dates = r.dates; S.date = r.date;
-    $('ttl').textContent = r.name + ' 가정간호';
+    $('ttl').textContent = r.name + ' 가정간호'; S.name = r.name;
     if (r.col) { const st = document.documentElement.style; st.setProperty('--c', r.col.main); st.setProperty('--cl', r.col.light); st.setProperty('--ci', r.col.ink); } document.title = r.name + ' 방문 목록';
     draw(r); err('');
   } catch (e) { err(e.message || e); } finally { if (!quiet) busy(false); }
@@ -106,6 +118,24 @@ function draw(r) {
   const n = new Date(); $('upd').textContent = n.getHours() + ':' + String(n.getMinutes()).padStart(2, '0') + ' 기준';
 }
 function load() { return loadList(); }
+/** 사용법 창: 병원에 맞는 방문 요일로 */
+function guide() {
+  const nm = S.name || '병원', days = /다니엘/.test(nm) ? '금요일' : /부천/.test(nm) ? '화요일과 목요일' : '';
+  $('gTitle').textContent = nm + ' 가정간호 사용법';
+  $('gBody').innerHTML = `<ol>
+  <li><b>받은 링크를 그대로 여세요.</b> 화면 위에 "${esc(nm)} 가정간호"가 나옵니다.${days ? ' 정기 방문은 ' + days + '입니다.' : ''} 실제 방문일은 화면에 크게 적힌 날짜를 보세요.</li>
+  <li><b>다음 방문 하나만 보입니다.</b> 오늘을 포함해 가장 가까운 방문일이 열립니다. 오늘이면 날짜 옆에 "오늘"이 붙습니다.</li>
+  <li><b>인원과 처치를 확인하세요.</b> 위에 전체 인원과 처치별 건수가, 아래에 층별로 호실·성함·처치·비고가 나옵니다. 호실을 모르면 층이 나옵니다.</li>
+  <li><b>"입원 중 · 방문 전 확인"</b>이 붙은 분은 방문 전에 하랑에 확인해 주세요.</li>
+  <li><b>최신 내용</b>은 [새로고침]을 누르세요. 화면을 켜 두면 2분마다 저절로 다시 불러옵니다. 컴퓨터에서는 [인쇄]도 됩니다.</li>
+  </ol>
+  <p class="gnote">"다음 방문 날짜가 아직 없습니다" — 오늘 이후로 잡힌 날짜가 없습니다.<br>"이 날짜에 등록된 어르신이 없습니다" — 날짜는 있지만 명단이 비어 있습니다.<br>이 화면은 보기 전용입니다. 명단 수정이 필요하거나 링크 오류가 계속되면 하랑에 알려 주세요.</p>`;
+}
+$('gOpen').onclick = () => { guide(); $('guideSheet').classList.add('show'); $('gClose').focus(); };
+const gShut = () => { $('guideSheet').classList.remove('show'); $('gOpen').focus(); };
+$('gClose').onclick = gShut;
+$('guideSheet').onclick = e => { if (e.target.id === 'guideSheet') gShut(); };
+document.addEventListener('keydown', e => { if (!$('guideSheet').classList.contains('show')) return; if (e.key === 'Escape') gShut(); else if (e.key === 'Tab') { e.preventDefault(); $('gClose').focus(); } });   // 창 안 누를 것은 [닫기] 하나
 setInterval(() => { if (!document.hidden) loadList(true); }, 120000);   // 2분마다 조용히 새로고침
 window.addEventListener('hashchange', () => location.reload());
 if (TOK) loadList(); else err('링크가 올바르지 않습니다. 받은 링크를 그대로 열어 주세요.');
