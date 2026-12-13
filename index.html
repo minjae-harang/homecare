@@ -87,6 +87,8 @@
   .hi .r.f { color:#111; } .hi .r.f .tg { border:1px solid var(--c); color:var(--c); }
   #todayTxt { font-size:13px; color:#15803d; font-weight:700; margin-left:auto; margin-right:10px; }
   #selList { margin-bottom:8px; }
+  .dx { display:inline-flex; align-items:center; justify-content:center; width:20px; height:20px; margin:0 -4px 0 6px; border-radius:50%; background:#e5e7eb; color:#374151; font-size:14px; font-weight:700; line-height:1; }
+  .chip.on .dx { background:rgba(255,255,255,.3); color:#fff; }
   #selList .chip { background:var(--cl); border-color:var(--c); color:var(--c); font-weight:700; padding:6px 10px; font-size:14px; }
   .warn { color:var(--no); font-size:14px; font-weight:700; }
   .btns { display:flex; gap:8px; } .btns .big:first-child { background:#e5e7eb; color:#111; flex:0 0 32%; }
@@ -173,6 +175,7 @@
     <li>"저장 전" 항목이 있으면 먼저 [저장]하세요.</li>
     <li>[+ 새 날짜]를 누르면 다음 방문 요일로 바로 바뀌고 달력이 열립니다(부천우리 화·목, 다니엘 금). 실제 날짜가 다르면 달력에서 바꾸세요.</li>
     <li>방문일이 바뀐 것을 확인하고 평소처럼 담고 [저장]하세요. 날짜 탭은 저장할 때 시트에 생깁니다.</li>
+    <li>잘못 만든 새 날짜는 날짜 옆 [×]로 빼세요. 저장하기 전이라 시트에는 아무것도 생기지 않습니다.</li>
   </ol></details>
   <details><summary>5. 어르신 날짜별 처치 보기</summary>
     <p>어르신 이름을 누르면 방문 목록 밑에 그분의 처치가 날짜순으로 나옵니다. <b>지금 고른 방문일</b>을 기준으로 <b>지난</b>(회색), <b>이번 방문</b>, <b>예정</b>으로 나뉩니다. 이름을 누르면 등록할 분으로도 골라지니, 보기만 할 때는 다시 눌러 풀어 주세요.</p>
@@ -290,11 +293,12 @@ function nextVisit() {
 }
 function drawDates() {
   const keys = S.H.dates.map(d => d.key);
-  if (!keys.includes(S.date)) { S.H.dates.push({ key: S.date, label: lab(S.date) }); S.H.dates.sort((a, b) => a.key < b.key ? -1 : 1); }
+  if (!keys.includes(S.date)) { S.H.dates.push({ key: S.date, label: lab(S.date), tmp: true }); S.H.dates.sort((a, b) => a.key < b.key ? -1 : 1); }
   const tk = todayKey(); $('todayTxt').textContent = '오늘 ' + lab(tk);
-  $('dates').innerHTML = S.H.dates.map(d => `<button class="chip ${d.key < tk ? 'past' : d.key === tk ? 'today' : 'fut'} ${d.key === S.date ? 'on' : ''}" data-k="${d.key}">${dowIcon(d.label)}${esc(d.label.replace(/\(.\)/, ''))}${d.key === tk ? ' 오늘' : ''}</button>`).join('')
+  $('dates').innerHTML = S.H.dates.map(d => `<button class="chip ${d.key < tk ? 'past' : d.key === tk ? 'today' : 'fut'} ${d.key === S.date ? 'on' : ''}" data-k="${d.key}">${dowIcon(d.label)}${esc(d.label.replace(/\(.\)/, ''))}${d.key === tk ? ' 오늘' : ''}${d.tmp ? `<span class="dx" data-x="${d.key}" title="이 날짜 빼기">×</span>` : ''}</button>`).join('')
     + `<button class="chip" id="otherDate">+ 새 날짜</button><input type="date" id="dpick" style="display:none;width:auto">`;
   $('dates').onclick = async e => {
+    const x = e.target.closest('.dx'); if (x) return dropDate(x.dataset.x);
     const b = e.target.closest('button'); if (!b) return;
     if (b.id === 'otherDate') { if (S.queue.length && !(await saveFirst())) return; const nv = nextVisit(); if (S.date !== nv) { resetInput(); S.dateTouched = true; S.date = nv; drawDates(); check(); loadEntries(); } const p = $('dpick'); p.value = S.date; p.style.display = 'block'; p.showPicker ? (() => { try { p.showPicker(); } catch (e) { p.focus(); } })() : p.focus(); return; }
     if (S.date !== b.dataset.k && !(await saveFirst())) return;
@@ -302,6 +306,16 @@ function drawDates() {
     S.dateTouched = true; S.date = b.dataset.k; drawDates(); check(); await loadEntries();
   };
   $('dpick').onchange = async e => { if (!e.target.value || e.target.value === S.date) return; if (S.queue.length && !(await saveFirst())) { e.target.value = S.date; return; } resetInput(); S.dateTouched = true; S.date = e.target.value; drawDates(); check(); await loadEntries(); };
+}
+/** 저장 안 한 새 날짜 빼기 (시트에는 아무것도 안 생겼으니 화면에서만 지움) */
+async function dropDate(k) {
+  if (S.date === k && S.queue.length && !(await ask('이 날짜에 담아 둔 ' + S.queue.length + '명은 저장되지 않고 빠집니다.', '날짜 빼기'))) return;
+  if (S.date === k) { S.queue = []; drawQueue(); }
+  S.H.dates = S.H.dates.filter(d => d.key !== k);
+  if (S.date !== k) return drawDates();
+  const up = S.H.dates.filter(d => !d.tmp && d.key >= todayKey());
+  S.date = up.length ? up[0].key : (S.H.dates.length ? S.H.dates[S.H.dates.length - 1].key : todayKey());
+  resetInput(); drawDates(); check(); await loadEntries();
 }
 function todayKey() { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
 function lab(k) { const d = new Date(k + 'T00:00:00'); return (d.getMonth() + 1) + '/' + d.getDate() + '(' + '일월화수목금토'[d.getDay()] + ')'; }
@@ -377,6 +391,7 @@ async function loadEntries() {
   drawEntries(r);
 }
 function drawEntries(r) {
+  const cur = S.H && S.H.dates.find(d => d.key === S.date); if (cur && r.exists && cur.tmp) { delete cur.tmp; drawDates(); }   // 저장해서 탭이 생기면 × 없앰
   if (r.error) showErr(r.error); else { const d = $('errbox'); if (d) d.remove(); }
   S.entries = r.entries;
   $('listTitle').textContent = r.label + ' 방문 목록 (' + r.entries.length + '명)';
