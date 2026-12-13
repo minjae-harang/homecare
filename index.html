@@ -53,6 +53,8 @@
   details textarea { margin-top:6px; height:44px; }
   .big { width:100%; border:0; border-radius:12px; padding:15px; font-size:17px; font-weight:700; background:var(--c); color:#fff; cursor:pointer; }
   .big:disabled { background:#a7b4cc; }
+  #saveBtn { background:#ea580c; margin-top:8px; display:none; }
+  .it.q { background:#fff7ed; border-radius:8px; } .qb { display:inline-block; margin-left:6px; font-size:11px; font-weight:700; color:#c2410c; background:#ffedd5; border-radius:6px; padding:1px 6px; vertical-align:middle; }
   .list .it { display:flex; gap:8px; align-items:center; padding:9px 0; border-top:1px solid #eef0f4; }
   .list .it:first-of-type { border-top:0; }
   .flb { flex:none; background:#eef2f7; border-radius:6px; font-size:12px; padding:3px 6px; font-weight:700; }
@@ -118,9 +120,11 @@
 
   <div class="row" id="selList"></div>
   <button class="big" id="addBtn" disabled>등록</button>
+  <button class="big" id="saveBtn"></button>
 
   <div class="card list" style="margin-top:12px">
     <p class="lab" style="justify-content:space-between"><span id="listTitle">이번 방문 목록</span><button id="extAll" class="extall" style="display:none"></button><a id="sheetLink" href="#" target="_blank" rel="noopener" style="font-weight:400;font-size:13px;color:var(--c);text-decoration:none">시트 보기 ↗</a></p>
+    <div id="qList"></div>
     <div id="list"><div class="empty">등록된 어르신이 없습니다</div></div>
   </div>
   </div>
@@ -158,7 +162,7 @@ const call = (fn, ...args) => new Promise((res, rej) => {
   } else { setTimeout(() => { try { res(MOCK[fn](...args)); } catch (e) { rej(e.message); } }, 250); }
 });
 
-const S = { h: null, date: null, floor: null, picks: [], treats: new Set(), H: null, entries: [] };
+const S = { h: null, date: null, floor: null, picks: [], treats: new Set(), H: null, entries: [], queue: [] };   // queue: [등록]으로 담고 아직 [저장] 안 한 것
 const $ = id => document.getElementById(id);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' }[c]));
 function loading(on, txt) { $('loadTxt').textContent = txt || '불러오는 중'; $('load').classList.toggle('show', !!on); }
@@ -174,7 +178,7 @@ async function init() {
   $('ver').textContent = 'v' + I.version;
   $('todayTxt').textContent = '오늘 ' + lab(todayKey());
   $('hosp').innerHTML = I.hospitals.map(h => `<button data-h="${h.key}">${HLOGO[h.key] ? `<img src="data:image/png;base64,${HLOGO[h.key]}" alt="">` : ''}${esc(h.name)}</button>`).join('');
-  $('hosp').onclick = e => { const b = e.target.closest('button'); if (b) selectHosp(b.dataset.h); };
+  $('hosp').onclick = async e => { const b = e.target.closest('button'); if (b && b.dataset.h !== S.h && await saveFirst()) selectHosp(b.dataset.h); };
   $('floors').innerHTML = I.floors.map(f => `<button class="fl" data-f="${f}">${f}층</button>`).join('');
   $('floors').onclick = e => { const b = e.target.closest('button'); if (!b) return; S.floor = Number(b.dataset.f); $('q').value = ''; drawRooms(); };
   let last = null; try { last = localStorage.getItem('gh_hosp'); } catch (e) {}
@@ -201,6 +205,11 @@ async function selectHosp(h) {
   const H = await run('명단 불러오는 중', call('getHospital', h));
   keep(h, H); show(H);
 }
+/** 등록·지우기 뒤 어르신 이름 밑 지난·예정 처치를 새로 받음 */
+async function refreshRes() {
+  const h = S.h;
+  try { const H = await call('getHospital', h); if (S.h !== h) return; S.H.residents = H.residents; S.H.dates = H.dates; drawDates(); drawRooms(); keep(h, Object.assign({}, S.H)); } catch (e) {}
+}
 function keep(h, H) { try { localStorage.setItem('gh_H_' + h, JSON.stringify(H)); } catch (e) {} }
 function drawDates() {
   const keys = S.H.dates.map(d => d.key);
@@ -211,6 +220,7 @@ function drawDates() {
   $('dates').onclick = async e => {
     const b = e.target.closest('button'); if (!b) return;
     if (b.id === 'otherDate') { const p = $('dpick'); p.style.display = 'block'; p.showPicker ? (() => { try { p.showPicker(); } catch (e) { p.focus(); } })() : p.focus(); return; }
+    if (S.date !== b.dataset.k && !(await saveFirst())) return;
     if (S.date !== b.dataset.k) resetInput();
     S.dateTouched = true; S.date = b.dataset.k; drawDates(); check(); await loadEntries();
   };
@@ -230,7 +240,7 @@ const pk = p => p.name + '|' + p.floor + '|' + (p.room || '');   // 동명이인
 function drawRooms() {
   [...$('floors').children].forEach(b => b.classList.toggle('on', Number(b.dataset.f) === S.floor && !$('q').value.trim()));
   const q = $('q').value.trim();
-  const done = new Set(S.entries.map(e => e.name + '|' + e.floor));
+  const done = new Set(S.entries.concat(S.queue).map(e => e.name + '|' + e.floor));
   const sel = new Set(S.picks.map(pk));
   const list = S.H.residents.map((p, i) => Object.assign({ i }, p)).filter(p => q ? p.name.includes(q) : p.floor === S.floor);
   let html = '';
@@ -302,7 +312,7 @@ $('extAll').onclick = async () => {
   const n = S.entries.filter(e => e.ext).length;
   if (!n || !(await ask($('listTitle').textContent.split(' 방문')[0] + ' 외부(휴대폰 링크)로 올라온 ' + n + '건을 모두 지웁니다.\n앱기록에는 일괄 삭제로 남습니다.', n + '건 지우기'))) return;
   const r = await run('지우는 중', call('deleteExternal', S.h, S.date));
-  drawEntries(r); toast(r.removed + '건 지웠습니다');
+  drawEntries(r); toast(r.removed + '건 지웠습니다'); refreshRes();
 };
 /** 기기 이름 (외부 등록 기록용): 안드로이드는 모델명, 아이폰은 iPhone */
 let DEVM = '';   // 크롬 안드로이드는 기본 정보에 모델명을 숨겨서 따로 물어본다
@@ -333,24 +343,54 @@ $('delGo').onclick = async () => {
   $('delSheet').classList.remove('show');
   const it = DEL;
   drawEntries(await run('지우는 중', call('deleteEntry', S.h, S.date, it.floor, it.col, it.name, why)));
-  toast('지웠습니다 (' + why + ')');
+  toast('지웠습니다 (' + why + ')'); refreshRes();
 };
 
-$('addBtn').onclick = async () => {
+$('addBtn').onclick = async () => {   // 담기만 함. [저장]을 눌러야 시트에 들어감 (한 번에 보내서 빠름)
   const ps = S.picks.slice(); if (!ps.length || S.saving) return;
-  const dup = ps.filter(p => S.entries.some(e => e.name === p.name && e.floor === p.floor));
+  const dup = ps.filter(p => S.entries.concat(S.queue).some(e => e.name === p.name && e.floor === p.floor));
   if (dup.length && !(await ask(dup.map(p => p.name).join(', ') + ' 님은 이번 방문에 이미 있습니다.\n한 번 더 넣을까요?', '한 번 더 넣기'))) return;
-  const list = ps.map(p => ({ floor: p.floor, name: p.name, treat: treatText(), n1: $('n1').value, n2: $('n2').value }));
+  ps.forEach(p => S.queue.push({ floor: p.floor, room: p.room || '', name: p.name, hosp: !!p.hosp, treat: treatText(), n1: $('n1').value, n2: $('n2').value }));
+  S.floor = ps[ps.length - 1].floor; $('q').value = ''; resetInput();
+  clearPick(); drawQueue();
+  toast((ps.length === 1 ? ps[0].name + ' 님' : ps.length + '명') + ' 담음 · [저장]을 눌러야 들어갑니다');
+};
+function drawQueue() {
+  const n = S.queue.length;
+  $('saveBtn').style.display = n ? 'block' : 'none';
+  $('saveBtn').textContent = lab(S.date) + ' · ' + n + '명 저장';
+  $('qList').innerHTML = S.queue.map((e, i) => `<div class="it q"><span class="flb">${e.room ? e.room + '호' : e.floor + '층'}</span><div class="t">${esc(e.name)}<span class="qb">저장 전</span><small>${esc(e.treat)}${e.n1 ? ' · ' + esc(e.n1) : ''}${e.n2 ? ' · ' + esc(e.n2) : ''}</small></div><button class="x" data-q="${i}" aria-label="빼기">×</button></div>`).join('');
+  if (n && !history.state) history.pushState({ q: 1 }, '');   // 뒤로가기를 한 번 잡아서 경고
+  drawRooms();
+}
+$('qList').onclick = e => { const b = e.target.closest('button[data-q]'); if (b) { S.queue.splice(Number(b.dataset.q), 1); drawQueue(); } };
+async function saveQueue() {
+  if (!S.queue.length || S.saving) return false;
+  const list = S.queue.map(e => ({ floor: e.floor, name: e.name, treat: e.treat, n1: e.n1, n2: e.n2 }));
   const sig = JSON.stringify([S.h, S.date, list]);
   if (!S.pend || S.pend.sig !== sig) S.pend = { sig, rid: Date.now() + '-' + Math.random().toString(36).slice(2) };   // 실패 뒤 같은 내용으로 다시 누르면 같은 요청ID → 두 번 안 들어감
   S.saving = true; check();
   let r;
   try { r = await run('시트에 저장하는 중', call('addEntries', S.h, S.date, list, S.pend.rid, devName())); S.pend = null; }
+  catch (e) { return false; }
   finally { S.saving = false; check(); }
-  S.floor = ps[ps.length - 1].floor; $('q').value = ''; resetInput();
-  clearPick(); drawEntries(r);
-  toast((ps.length === 1 ? ps[0].name + ' 님' : ps.length + '명') + ' 등록했습니다');
-};
+  const n = S.queue.length; S.queue = []; drawQueue(); drawEntries(r);
+  toast(n + '명 저장했습니다'); refreshRes();
+  return true;
+}
+$('saveBtn').onclick = saveQueue;
+/** 저장 안 한 게 있으면 묻기. 계속 가도 되면 true */
+async function saveFirst() {
+  if (!S.queue.length) return true;
+  if (!(await ask('저장 안 한 ' + S.queue.length + '명이 있습니다.\n저장하지 않으면 시트에 들어가지 않습니다.', '저장하고 이동'))) return false;
+  return await saveQueue();
+}
+window.addEventListener('beforeunload', e => { if (S.queue.length) { e.preventDefault(); e.returnValue = ''; } });   // 창 닫기·새로고침
+window.addEventListener('popstate', async () => {   // 휴대폰 뒤로가기
+  if (!S.queue.length) return;
+  history.pushState({ q: 1 }, '');
+  if (await ask('저장 안 한 ' + S.queue.length + '명이 있습니다.\n지금 저장할까요?', '저장')) saveQueue();
+});
 
 
 /* ---------- 시험용 가짜 데이터 (구글 밖에서만 사용) ---------- */
