@@ -295,7 +295,7 @@ function drawDates() {
   const keys = S.H.dates.map(d => d.key);
   if (!keys.includes(S.date)) { S.H.dates.push({ key: S.date, label: lab(S.date), tmp: true }); S.H.dates.sort((a, b) => a.key < b.key ? -1 : 1); }
   const tk = todayKey(); $('todayTxt').textContent = '오늘 ' + lab(tk);
-  $('dates').innerHTML = S.H.dates.map(d => `<button class="chip ${d.key < tk ? 'past' : d.key === tk ? 'today' : 'fut'} ${d.key === S.date ? 'on' : ''}" data-k="${d.key}">${dowIcon(d.label)}${esc(d.label.replace(/\(.\)/, ''))}${d.key === tk ? ' 오늘' : ''}${d.tmp ? `<span class="dx" data-x="${d.key}" title="이 날짜 빼기">×</span>` : ''}</button>`).join('')
+  $('dates').innerHTML = S.H.dates.map(d => `<button class="chip ${d.key < tk ? 'past' : d.key === tk ? 'today' : 'fut'} ${d.key === S.date ? 'on' : ''}" data-k="${d.key}">${dowIcon(d.label)}${esc(d.label.replace(/\(.\)/, ''))}${d.key === tk ? ' 오늘' : ''}${d.tmp ? '<span class="dx" data-x="' + d.key + '" title="이 날짜 빼기">×</span>' : ''}</button>`).join('')
     + `<button class="chip" id="otherDate">+ 새 날짜</button><input type="date" id="dpick" style="display:none;width:auto">`;
   $('dates').onclick = async e => {
     const x = e.target.closest('.dx'); if (x) return dropDate(x.dataset.x);
@@ -387,11 +387,13 @@ function check() {
 function resetInput() { S.treats.clear(); $('treatEtc').value = ''; $('n1').value = ''; $('n2').value = ''; if (S.H) drawTreats(); }
 
 async function loadEntries() {
-  const r = await run('목록 불러오는 중', call('getEntries', S.h, S.date));
-  drawEntries(r);
+  const k = S.date;
+  const r = await run('목록 불러오는 중', call('getEntries', S.h, k));
+  drawEntries(r, k);
 }
-function drawEntries(r) {
-  const cur = S.H && S.H.dates.find(d => d.key === S.date); if (cur && r.exists && cur.tmp) { delete cur.tmp; drawDates(); }   // 저장해서 탭이 생기면 × 없앰
+function drawEntries(r, k) {
+  const cur = S.H && (!k || k === S.date) ? S.H.dates.find(d => d.key === S.date) : null;
+  if (cur && r.exists && cur.tmp) { cur.tmp = false; drawDates(); }
   if (r.error) showErr(r.error); else { const d = $('errbox'); if (d) d.remove(); }
   S.entries = r.entries;
   $('listTitle').textContent = r.label + ' 방문 목록 (' + r.entries.length + '명)';
