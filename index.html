@@ -35,6 +35,8 @@
   .nm { border:1px solid var(--bd); background:#fff; border-radius:10px; padding:8px 10px; font-size:15px; cursor:pointer; text-align:left; line-height:1.25; }
   .nm small { display:block; font-size:11px; color:var(--mut); }
   .nm.hosp { opacity:.55; }
+  .nm.m { border-color:#B0CDF0; box-shadow:inset 0 -4px 0 #4A90E2; }
+  .nm.f { border-color:#F6C4D7; box-shadow:inset 0 -4px 0 #F080AA; }
   .hb { display:inline-block; background:#fee2e2; color:#b91c1c; border-radius:6px; font-size:11px; font-weight:700; padding:1px 6px; margin-left:6px; vertical-align:middle; }
   .nm.done { border-color:var(--ok); color:var(--ok); }
   .nm.on { background:var(--c); border-color:var(--c); color:#fff; opacity:1; }
@@ -87,7 +89,7 @@
   .hi .r.f { color:#111; } .hi .r.f .tg { border:1px solid var(--c); color:var(--c); }
   #todayTxt { font-size:13px; color:#15803d; font-weight:700; margin-left:auto; margin-right:10px; }
   #selList { margin-bottom:8px; }
-  .dx { display:inline-flex; align-items:center; justify-content:center; width:20px; height:20px; margin:0 -4px 0 6px; border-radius:50%; background:#e5e7eb; color:#374151; font-size:14px; font-weight:700; line-height:1; }
+  .dx { display:inline-flex; align-items:center; justify-content:center; width:24px; height:24px; margin:-2px -6px -2px 8px; border-radius:50%; background:#e5e7eb; color:#374151; font-size:14px; font-weight:700; line-height:1; }
   .chip.on .dx { background:rgba(255,255,255,.3); color:#fff; }
   #selList .chip { background:var(--cl); border-color:var(--c); color:var(--c); font-weight:700; padding:6px 10px; font-size:14px; }
   .warn { color:var(--no); font-size:14px; font-weight:700; }
@@ -175,7 +177,9 @@
     <li>"저장 전" 항목이 있으면 먼저 [저장]하세요.</li>
     <li>[+ 새 날짜]를 누르면 다음 방문 요일로 바로 바뀌고 달력이 열립니다(부천우리 화·목, 다니엘 금). 실제 날짜가 다르면 달력에서 바꾸세요.</li>
     <li>방문일이 바뀐 것을 확인하고 평소처럼 담고 [저장]하세요. 날짜 탭은 저장할 때 시트에 생깁니다.</li>
-    <li>잘못 만든 새 날짜는 날짜 옆 [×]로 빼세요. 저장하기 전이라 시트에는 아무것도 생기지 않습니다.</li>
+    <li>등록할 분 없이 날짜만 먼저 만들려면 주황색 [○○ 날짜 저장]을 누르세요.</li>
+    <li>잘못 만든 새 날짜는 날짜 옆 [×]로 빼세요. 저장하기 전이면 시트에는 아무것도 생기지 않습니다.</li>
+    <li>이미 저장된 날짜를 지우려면(회사 링크) 그 날짜를 고르고 옆의 [×]를 누르세요. 등록된 분이 있으면 먼저 목록에서 지워야 합니다.</li>
   </ol></details>
   <details><summary>5. 어르신 날짜별 처치 보기</summary>
     <p>어르신 이름을 누르면 방문 목록 밑에 그분의 처치가 날짜순으로 나옵니다. <b>지금 고른 방문일</b>을 기준으로 <b>지난</b>(회색), <b>이번 방문</b>, <b>예정</b>으로 나뉩니다. 이름을 누르면 등록할 분으로도 골라지니, 보기만 할 때는 다시 눌러 풀어 주세요.</p>
@@ -295,10 +299,10 @@ function drawDates() {
   const keys = S.H.dates.map(d => d.key);
   if (!keys.includes(S.date)) { S.H.dates.push({ key: S.date, label: lab(S.date), tmp: true }); S.H.dates.sort((a, b) => a.key < b.key ? -1 : 1); }
   const tk = todayKey(); $('todayTxt').textContent = '오늘 ' + lab(tk);
-  $('dates').innerHTML = S.H.dates.map(d => `<button class="chip ${d.key < tk ? 'past' : d.key === tk ? 'today' : 'fut'} ${d.key === S.date ? 'on' : ''}" data-k="${d.key}">${dowIcon(d.label)}${esc(d.label.replace(/\(.\)/, ''))}${d.key === tk ? ' 오늘' : ''}${d.tmp ? '<span class="dx" data-x="' + d.key + '" title="이 날짜 빼기">×</span>' : ''}</button>`).join('')
+  $('dates').innerHTML = S.H.dates.map(d => `<button class="chip ${d.key < tk ? 'past' : d.key === tk ? 'today' : 'fut'} ${d.key === S.date ? 'on' : ''}" data-k="${d.key}">${dowIcon(d.label)}${esc(d.label.replace(/\(.\)/, ''))}${d.key === tk ? ' 오늘' : ''}${d.tmp ? '<span class="dx" data-x="' + d.key + '" title="이 날짜 빼기">×</span>' : (window._I && window._I.staff && d.key === S.date ? '<span class="dx" data-del="' + d.key + '" title="날짜 탭 지우기">×</span>' : '')}</button>`).join('')
     + `<button class="chip" id="otherDate">+ 새 날짜</button><input type="date" id="dpick" style="display:none;width:auto">`;
   $('dates').onclick = async e => {
-    const x = e.target.closest('.dx'); if (x) return dropDate(x.dataset.x);
+    const x = e.target.closest('.dx'); if (x) return x.dataset.x ? dropDate(x.dataset.x) : delDate(x.dataset.del);
     const b = e.target.closest('button'); if (!b) return;
     if (b.id === 'otherDate') { if (S.queue.length && !(await saveFirst())) return; const nv = nextVisit(); if (S.date !== nv) { resetInput(); S.dateTouched = true; S.date = nv; drawDates(); check(); loadEntries(); } const p = $('dpick'); p.value = S.date; p.style.display = 'block'; p.showPicker ? (() => { try { p.showPicker(); } catch (e) { p.focus(); } })() : p.focus(); return; }
     if (S.date !== b.dataset.k && !(await saveFirst())) return;
@@ -306,6 +310,7 @@ function drawDates() {
     S.dateTouched = true; S.date = b.dataset.k; drawDates(); check(); await loadEntries();
   };
   $('dpick').onchange = async e => { if (!e.target.value || e.target.value === S.date) return; if (S.queue.length && !(await saveFirst())) { e.target.value = S.date; return; } resetInput(); S.dateTouched = true; S.date = e.target.value; drawDates(); check(); await loadEntries(); };
+  syncSave();
 }
 /** 저장 안 한 새 날짜 빼기 (시트에는 아무것도 안 생겼으니 화면에서만 지움) */
 async function dropDate(k) {
@@ -316,6 +321,35 @@ async function dropDate(k) {
   const up = S.H.dates.filter(d => !d.tmp && d.key >= todayKey());
   S.date = up.length ? up[0].key : (S.H.dates.length ? S.H.dates[S.H.dates.length - 1].key : todayKey());
   resetInput(); drawDates(); check(); await loadEntries();
+}
+/** 시트에 있는 날짜 탭 지우기 (회사 링크, 등록된 분이 없을 때만) */
+async function delDate(k) {
+  if (S.queue.length) return toast('저장 안 한 분이 있습니다. 먼저 저장하거나 빼 주세요.');
+  if (S.entries && S.entries.length) return toast('등록된 분이 ' + S.entries.length + '명 있어 지울 수 없습니다. 목록에서 먼저 지워 주세요.');
+  if (!(await ask(lab(k) + ' 날짜 탭을 시트에서 지웁니다.', '날짜 지우기'))) return;
+  const H = await run('날짜 지우는 중', call('deleteDate', S.h, k));
+  S.H.dates = H.dates;
+  S.date = H.defaultDate;
+  resetInput(); drawDates(); check(); await loadEntries();
+  toast(lab(k) + ' 날짜를 지웠습니다');
+}
+/** 저장 버튼: 담은 분이 있으면 그분들 저장, 없고 새 날짜면 날짜 탭만 만듦 */
+function syncSave() {
+  const n = S.queue.length, t = !!(S.H && S.H.dates.some(d => d.key === S.date && d.tmp));
+  $('saveBtn').style.display = n || t ? 'block' : 'none';
+  $('saveBtn').textContent = n ? lab(S.date) + ' · ' + n + '명 저장' : lab(S.date) + ' 날짜 저장';
+}
+async function saveDate() {
+  if (S.saving) return false;
+  const k = S.date;
+  S.saving = true; check();
+  let r;
+  try { r = await run('날짜 탭 만드는 중', call('addDate', S.h, k)); }
+  catch (e) { return false; }
+  finally { S.saving = false; check(); }
+  drawEntries(r, k);
+  toast(lab(k) + ' 날짜를 저장했습니다');
+  return true;
 }
 function todayKey() { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
 function lab(k) { const d = new Date(k + 'T00:00:00'); return (d.getMonth() + 1) + '/' + d.getDate() + '(' + '일월화수목금토'[d.getDay()] + ')'; }
@@ -340,7 +374,7 @@ function drawRooms() {
   const byRoom = {};
   list.forEach(p => { const k = (q ? p.floor + '층 ' : '') + p.room; (byRoom[k] = byRoom[k] || []).push(p); });
   html += Object.keys(byRoom).sort().map(r => `<div class="room"><div class="rn">${esc(r)}</div><div class="row">` +
-    byRoom[r].map(p => `<button class="nm ${p.hosp ? 'hosp' : ''} ${done.has(p.name + '|' + p.floor) ? 'done' : ''} ${sel.has(pk(p)) ? 'on' : ''}" data-i="${p.i}">${sel.has(pk(p)) ? '✓ ' : ''}${esc(p.name)}${p.hosp ? ' (입원)' : ''}` +
+    byRoom[r].map(p => `<button class="nm ${p.male ? 'm' : 'f'} ${p.hosp ? 'hosp' : ''} ${done.has(p.name + '|' + p.floor) ? 'done' : ''} ${sel.has(pk(p)) ? 'on' : ''}" data-i="${p.i}">${sel.has(pk(p)) ? '✓ ' : ''}${esc(p.name)}${p.hosp ? ' (입원)' : ''}` +
       (p.last ? `<small>${esc(p.last.date)} ${esc(p.last.treat)}</small>` : '') + `</button>`).join('') + `</div></div>`).join('');
   if (q && !S.H.residents.some(p => p.name === q))   // 명단에 없는 이름: 층을 직접 골라 등록
     html += `<p class="lab" style="margin-top:8px">'${esc(q)}' 명단에 없음 · 층을 골라 선택</p><div class="row" id="manual">` +
@@ -465,8 +499,7 @@ $('addBtn').onclick = async () => {   // 담기만 함. [저장]을 눌러야 �
 };
 function drawQueue() {
   const n = S.queue.length;
-  $('saveBtn').style.display = n ? 'block' : 'none';
-  $('saveBtn').textContent = lab(S.date) + ' · ' + n + '명 저장';
+  syncSave();
   $('qList').innerHTML = S.queue.map((e, i) => `<div class="it q"><span class="flb">${e.room ? e.room + '호' : e.floor + '층'}</span><div class="t">${esc(e.name)}<span class="qb">저장 전</span><small>${esc(e.treat)}${e.n1 ? ' · ' + esc(e.n1) : ''}${e.n2 ? ' · ' + esc(e.n2) : ''}</small></div><button class="x" data-q="${i}" aria-label="빼기">×</button></div>`).join('');
   if (n && !history.state) history.pushState({ q: 1 }, '');   // 뒤로가기를 한 번 잡아서 경고
   drawRooms();
@@ -486,7 +519,7 @@ async function saveQueue() {
   toast(n + '명 저장했습니다'); refreshRes();
   return true;
 }
-$('saveBtn').onclick = saveQueue;
+$('saveBtn').onclick = () => S.queue.length ? saveQueue() : saveDate();
 /** 사용법 창 */
 $('gOpen').onclick = () => { $('guideSheet').classList.add('show'); $('gClose').focus(); };
 const gShut = () => { $('guideSheet').classList.remove('show'); $('gOpen').focus(); };
@@ -522,8 +555,10 @@ const MOCK = (() => {
     getInit: () => ({ version:1, staff: !/ext/.test(location.search), hospitals:[{ key:'bucheon', name:'부천우리' }, { key:'daniel', name:'다니엘' }], floors:[3,4,5,6,7] }),
     getHospital: () => ({ url:'https://docs.google.com/spreadsheets/d/1_WZc2SsCXTpg4A7DA5otwUaM2bWV6ww5cPSiUNjqOOk/edit', dates:[{ key:'2026-12-08', label:'12/8(화)', past:true }, { key:'2026-12-10', label:'12/10(목)', past:true }, { key:'2026-12-15', label:'12/15(화)' }, { key:'2026-12-17', label:'12/17(목)' }, { key:'2026-12-22', label:'12/22(화)' }], defaultDate:'2026-12-15', first:{ exists:true, label:'12/15(화)', entries:[] },
       treats:['영양제8만원','비위관교체','도뇨관 교체','욕창처치'],
-      residents: R.map(r => ({ name:r[0], floor:r[1], room:r[2], hosp:!!r[3], last: last[r[0]] ? { date:last[r[0]][0], treat:last[r[0]][1] } : null, next: r[0]==='이정순' ? { date:'1/7(목)', treat:'비위관교체' } : null, hist: r[0]==='이정순' ? [{ key:'2026-12-10', date:'12/10(목)', treat:'영양제8만원' }, { key:'2026-12-15', date:'12/15(화)', treat:'비위관교체' }, { key:'2027-01-07', date:'1/7(목)', treat:'비위관교체' }] : [] })) }),
+      residents: R.map(r => ({ name:r[0], floor:r[1], room:r[2], hosp:!!r[3], male: ['우상기','김춘기','유재귀'].includes(r[0]), last: last[r[0]] ? { date:last[r[0]][0], treat:last[r[0]][1] } : null, next: r[0]==='이정순' ? { date:'1/7(목)', treat:'비위관교체' } : null, hist: r[0]==='이정순' ? [{ key:'2026-12-10', date:'12/10(목)', treat:'영양제8만원' }, { key:'2026-12-15', date:'12/15(화)', treat:'비위관교체' }, { key:'2027-01-07', date:'1/7(목)', treat:'비위관교체' }] : [] })) }),
     getEntries: (h, k) => ({ exists:true, label: lab(k), entries:E }),
+    addDate: (h, k) => MOCK.getEntries(h, k),
+    deleteDate: (h, k) => MOCK.getHospital(h),
     addEntries: (h, k, list) => { list.forEach(e => MOCK.addEntry(h, k, e)); return MOCK.getEntries(h, k); },
     addEntry: (h, k, e) => { const p = R.find(r => r[0] === e.name && r[1] === e.floor); E.push(Object.assign({ col: 9, room: p ? p[2] : '' }, e)); E.sort((a, b) => a.floor - b.floor); return MOCK.getEntries(h, k); },
     deleteExternal: (h, k) => { const n = E.filter(e => e.ext).length; E = E.filter(e => !e.ext); return Object.assign(MOCK.getEntries(h, k), { removed: n }); },
